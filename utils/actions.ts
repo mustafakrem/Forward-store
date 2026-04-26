@@ -268,7 +268,7 @@ export const fetchFavorites = async () => {
             }
         }
     })
-    return favorites.map((favorite) => favorite.property)
+    return favorites.map((favorite: any) => favorite.property)
 }
 
 export const fetchPropertyById = async ({ id }: { id: string }) => {
