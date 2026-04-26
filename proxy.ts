@@ -1,0 +1,27 @@
+import { clerkMiddleware, createRouteMatcher } from '@clerk/nextjs/server'
+
+const isPublicRoute = createRouteMatcher([
+    '/bookings(.*)',
+    '/rentals(.*)',
+    '/reviews(.*)',
+    '/profile(.*)',
+    '/favorites(.*)'])
+
+const clerk = clerkMiddleware(async (auth, req) => {
+    if (isPublicRoute(req)) {
+        await auth.protect()
+    }
+})
+
+export default function proxy(request: any, event: any) {
+    return clerk(request, event)
+}
+
+export const config = {
+    matcher: [
+        // Skip Next.js internals and all static files, unless found in search params
+        '/((?!_next|[^?]*\\.(?:html?|css|js(?!on)|jpe?g|webp|png|gif|svg|ttf|woff2?|ico|csv|docx?|xlsx?|zip|webmanifest)).*)',
+        // Always run for API routes
+        '/(api|trpc)(.*)',
+    ],
+}

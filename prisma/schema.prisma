@@ -1,0 +1,56 @@
+// This is your Prisma schema file,
+// learn more about it in the docs: https://pris.ly/d/prisma-schema
+
+// Get a free hosted Postgres database in seconds: `npx create-db`
+
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "postgresql"
+}
+
+model profile {
+  id           String      @id @default(cuid())
+  clerkId      String      @unique
+  firstName    String
+  lastName     String
+  userName     String
+  email        String
+  profileImage String
+  createdAt    DateTime    @default(now())
+  updatedAt    DateTime    @updatedAt
+  properties   Property[]
+  favorites    Favorites[]
+}
+
+model Property {
+  id          String      @id @default(cuid())
+  name        String
+  tagline     String
+  country     String
+  category    String
+  image       String
+  services    String
+  bedrooms    Int
+  bathrooms   Int
+  price       Int
+  guests      Int
+  description String
+  createdAt   DateTime    @default(now())
+  updatedAt   DateTime    @updatedAt
+  profileId   String
+  profile     profile     @relation(fields: [profileId], references: [clerkId], onDelete: Cascade)
+  favorites   Favorites[]
+}
+
+model Favorites {
+  id         String   @id @default(cuid())
+  profileId  String
+  propertyId String
+  profile    profile  @relation(fields: [profileId], references: [clerkId], onDelete: Cascade)
+  property   Property @relation(fields: [propertyId], references: [id], onDelete: Cascade)
+  createdAt  DateTime @default(now())
+  updatedAt  DateTime @updatedAt
+}
